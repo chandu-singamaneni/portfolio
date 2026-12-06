@@ -23,7 +23,7 @@ if [[ -z "${DUCKDNS_TOKEN:-}" ]]; then
     exit 1
 fi
 
-RESPONSE=$(curl -s "https://www.duckdns.org/update?domains=${DOMAIN}&token=${DUCKDNS_TOKEN}&verbose=true")
+RESPONSE=$(printf 'url = "https://www.duckdns.org/update?domains=%s&token=%s&ip=&verbose=true"\n' "${DOMAIN}" "${DUCKDNS_TOKEN}" | curl -4 -s -K -)
 STATUS=$(echo "${RESPONSE}" | head -n 1)
 
 if [[ "${STATUS}" == "OK" ]]; then
