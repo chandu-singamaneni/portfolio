@@ -97,7 +97,7 @@ jobs:
           sleep 10
 
           for i in $(seq 1 5); do
-            HTTP_STATUS=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 10 "https://${SERVER_HOST}" 2>/dev/null || echo "000")
+            HTTP_STATUS=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 10 "https://${SERVER_HOST}" 2>/dev/null || true)
             if [[ "$HTTP_STATUS" =~ ^2[0-9]{2}$ ]]; then
               echo "Deployment verified! HTTP $HTTP_STATUS"
               exit 0

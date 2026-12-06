@@ -10,7 +10,7 @@ set -euo pipefail
 
 DOMAIN="${DOMAIN:-chandu-portfolio.duckdns.org}"
 COMPOSE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CERT_FILE="${COMPOSE_DIR}/certbot/conf/live/${DOMAIN}/fullchain.pem"
+CERT_RENEWAL_FILE="${COMPOSE_DIR}/certbot/conf/renewal/${DOMAIN}.conf"
 MAX_RETRIES=6
 RETRY_DELAY=5
 
@@ -19,7 +19,8 @@ mkdir -p certbot/conf certbot/www
 
 echo "=== Deployment Started ($(date '+%Y-%m-%d %H:%M:%S %Z')) ==="
 
-if [[ -f "${CERT_FILE}" ]]; then
+if [[ -f "${CERT_RENEWAL_FILE}" ]] \
+   || docker compose exec -T nginx test -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem" 2>/dev/null; then
     echo "[0/4] SSL certificate detected — activating HTTPS Nginx config."
     cp nginx/default.conf nginx/active.conf
     HTTPS_READY=true
