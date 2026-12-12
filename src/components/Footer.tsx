@@ -34,7 +34,7 @@ export function Footer() {
         {/* Quick actions & Back to top */}
         <div className="flex items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400">
           <a
-            href="https://linkedin.com/in/chandusingamaneni"
+            href="https://www.linkedin.com/in/saichand-singamaneni-25389369/"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors"

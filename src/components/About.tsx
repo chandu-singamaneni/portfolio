@@ -79,7 +79,7 @@ export function About() {
 
               <div className="pt-2">
                 <a
-                  href="https://linkedin.com/in/chandusingamaneni"
+                  href="https://www.linkedin.com/in/saichand-singamaneni-25389369/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 hover:bg-slate-800 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
