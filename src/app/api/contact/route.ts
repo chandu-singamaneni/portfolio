@@ -2,11 +2,22 @@ import { NextResponse } from "next/server";
 
 // Simple in-memory rate limiter per IP: max 5 requests per minute
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
+const MAX_BODY_BYTES = 16 * 1024; // 16 KB cap to prevent payload flooding
+const MAX_MAP_ENTRIES = 5000;
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
   const windowMs = 60 * 1000;
   const limit = 5;
+
+  // Prevent unbounded memory growth from IP-rotating scanners
+  if (rateLimitMap.size > MAX_MAP_ENTRIES) {
+    for (const [key, val] of rateLimitMap.entries()) {
+      if (now - val.lastReset > windowMs) {
+        rateLimitMap.delete(key);
+      }
+    }
+  }
 
   const record = rateLimitMap.get(ip) || { count: 0, lastReset: now };
 
@@ -22,18 +33,27 @@ function isRateLimited(ip: string): boolean {
   return record.count > limit;
 }
 
-// Basic string sanitizer to strip script tags and HTML entities
-function sanitize(input: string): string {
+// Basic string sanitizer to strip HTML tags and enforce max length
+function sanitize(input: string, maxLen: number): string {
   return input
     .replace(/<[^>]*>?/gm, "")
     .trim()
-    .substring(0, 2000);
+    .substring(0, maxLen);
 }
 
 export async function POST(request: Request) {
   try {
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { error: "Request payload too large." },
+        { status: 413 }
+      );
+    }
+
+    const realIp = request.headers.get("x-real-ip");
     const forwarded = request.headers.get("x-forwarded-for");
-    const ip = forwarded ? forwarded.split(",")[0].trim() : "127.0.0.1";
+    const ip = realIp?.trim() || (forwarded ? forwarded.split(",")[0].trim() : "127.0.0.1");
 
     if (isRateLimited(ip)) {
       return NextResponse.json(
@@ -58,15 +78,14 @@ export async function POST(request: Request) {
     }
 
     const sanitizedData = {
-      name: sanitize(name),
-      email: sanitize(email),
-      subject: sanitize(subject || "New Inquiry via Portfolio"),
-      message: sanitize(message),
+      name: sanitize(name, 100),
+      email: sanitize(email, 160),
+      subject: sanitize(typeof subject === "string" && subject.trim() ? subject : "New Inquiry via Portfolio", 200),
+      message: sanitize(message, 2000),
       receivedAt: new Date().toISOString(),
       sourceIp: ip,
     };
 
-    // Log the message to server console for deployment audit
     console.log("=== [PORTFOLIO CONTACT FORM SUBMISSION] ===");
     console.log("From:    ", sanitizedData.name, `<${sanitizedData.email}>`);
     console.log("Subject: ", sanitizedData.subject);
